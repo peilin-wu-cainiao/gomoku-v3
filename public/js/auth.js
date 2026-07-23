@@ -218,12 +218,19 @@ async function handleRegister(container, overlay) {
   });
 
   if (profileErr) {
-    passErr.textContent = '创建资料失败：' + profileErr.message;
+    // 插入失败时回滚：删除刚创建的 auth 用户
+    await supabase.auth.admin?.deleteUser(userId).catch(() => {});
+    // 尝试通过重新登录来删除（备用方案）
+    await supabase.auth.signOut();
+    passErr.textContent = '创建资料失败，请重试';
     return;
   }
 
   overlay.classList.remove('active');
-  document.dispatchEvent(new CustomEvent('auth-changed'));
+  // 延迟触发刷新（等待数据库一致性）
+  setTimeout(() => {
+    document.dispatchEvent(new CustomEvent('auth-changed'));
+  }, 300);
 }
 
 // ============ 我的账号面板 ============
