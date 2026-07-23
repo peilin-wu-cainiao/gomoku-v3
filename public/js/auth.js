@@ -205,6 +205,9 @@ async function handleRegister(container, overlay) {
     return;
   }
 
+  // 等待会话生效（确保 RLS 能识别 auth.uid()）
+  await supabase.auth.getSession();
+
   // 插入 profiles 表
   const { error: profileErr } = await supabase.from('profiles').insert({
     id: userId,
