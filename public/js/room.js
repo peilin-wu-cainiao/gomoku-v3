@@ -89,6 +89,14 @@ function subscribeRooms() {
 }
 
 async function loadRooms() {
+  // 自动清理：将超过30分钟无活动的 waiting 房间标记为 finished
+  const staleThreshold = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+  await supabase
+    .from('rooms')
+    .update({ status: 'finished' })
+    .eq('status', 'waiting')
+    .lt('updated_at', staleThreshold);
+
   const { data, error } = await supabase
     .from('rooms')
     .select('id, host_id, rounds, password, status, black_id, white_id, black_name, white_name, created_at')
