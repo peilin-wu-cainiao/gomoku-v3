@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五子棋 · 本地双人</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 返回大厅 -->
+  <a class="btn btn-ghost btn-sm back-btn" href="index.html">← 返回大厅</a>
+
+  <div class="game-layout">
+    <!-- 棋盘 -->
+    <section class="board-card">
+      <div class="board-inner">
+        <canvas id="board" width="760" height="760"></canvas>
+        <div class="win-overlay hidden" id="winOverlay">
+          <div class="win-modal">
+            <div class="trophy">🏆</div>
+            <div class="title" id="winTitle">黑方获胜!</div>
+            <div class="sub" id="winSub">恭喜连成五子</div>
+            <button class="btn btn-primary" id="winAgainBtn">再来一局</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 侧边面板 -->
+    <aside class="side-panel">
+      <div style="text-align:center;">
+        <h2 style="color:var(--accent);font-size:18px;font-weight:700;">本机双人</h2>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">同一设备轮流落子</p>
+      </div>
+
+      <!-- 玩家信息 -->
+      <div class="player-row active-turn" id="rowBlack">
+        <span class="stone black"></span>
+        <span class="name">黑方（先手）</span>
+        <span class="score-badge" id="stateBlack">▶ 落子</span>
+      </div>
+      <div class="player-row" id="rowWhite">
+        <span class="stone white"></span>
+        <span class="name">白方</span>
+        <span class="score-badge" id="stateWhite">等待</span>
+      </div>
+
+      <!-- 统计 -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="value" id="steps">0</div>
+          <div class="label">步数</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="timer">00:00</div>
+          <div class="label">用时</div>
+        </div>
+      </div>
+
+      <!-- 操作 -->
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:auto;">
+        <button class="btn btn-secondary btn-block" id="undoBtn">↩ 悔棋</button>
+        <button class="btn btn-primary btn-block" id="restartBtn">↻ 重新开始</button>
+      </div>
+
+      <div style="font-size:11px;color:var(--text-dim);text-align:center;">
+        规则：横、竖、斜连续五子获胜（无禁手）
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/local-game.js"></script>
+</body>
+</html>

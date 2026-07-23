@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五子棋 · 房间列表</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <a class="btn btn-ghost btn-sm back-btn" href="index.html">← 返回大厅</a>
+
+  <div class="rooms-page">
+    <!-- 左侧操作区 -->
+    <div class="rooms-sidebar">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <h3 style="color:var(--accent);font-size:16px;">在线游戏</h3>
+        <button class="btn btn-primary btn-block" id="createRoomBtn">创建房间</button>
+        <button class="btn btn-secondary btn-block" id="joinRoomBtn">加入房间</button>
+        <button class="btn btn-secondary btn-block" id="matchBtn">快速匹配</button>
+        <div id="matchHint" style="font-size:12px;color:var(--text-muted);text-align:center;min-height:16px;"></div>
+      </div>
+      <div class="card" style="font-size:13px;color:var(--text-muted);">
+        <div id="playerInfo">加载中...</div>
+      </div>
+    </div>
+
+    <!-- 右侧房间列表 -->
+    <div class="rooms-main">
+      <div class="list-header">等待中的房间</div>
+      <div class="room-list" id="roomList">
+        <div style="text-align:center;color:var(--text-dim);padding:40px;">加载中...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 创建房间弹窗 -->
+  <div class="overlay" id="createOverlay">
+    <div class="modal">
+      <div class="modal-title">创建房间</div>
+      <div class="input-group">
+        <label>局数（先赢几局获胜）</label>
+        <div class="select-group" id="roundsSelect">
+          <div class="select-option active" data-val="3">3</div>
+          <div class="select-option" data-val="9">9</div>
+          <div class="select-option" data-val="21">21</div>
+          <div class="select-option" data-val="0">无限</div>
+        </div>
+      </div>
+      <div class="input-group" style="margin-top:14px;">
+        <label>房间号（4位数字）</label>
+        <input class="input" id="roomIdInput" maxlength="4" placeholder="如 1234" inputmode="numeric" />
+        <div class="input-error" id="roomIdErr"></div>
+      </div>
+      <div class="input-group" style="margin-top:14px;">
+        <label>房间密码（可选）</label>
+        <input class="input" id="roomPassInput" type="password" placeholder="留空则无密码" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="createCancel">取消</button>
+        <button class="btn btn-primary" id="createConfirm">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 加入房间弹窗 -->
+  <div class="overlay" id="joinOverlay">
+    <div class="modal">
+      <div class="modal-title">加入房间</div>
+      <div class="input-group">
+        <label>房间号</label>
+        <input class="input" id="joinIdInput" maxlength="4" placeholder="输入4位房间号" inputmode="numeric" />
+        <div class="input-error" id="joinIdErr"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="joinCancel">取消</button>
+        <button class="btn btn-primary" id="joinConfirm">加入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 密码输入弹窗 -->
+  <div class="overlay" id="passOverlay">
+    <div class="modal">
+      <div class="modal-title">输入房间密码</div>
+      <div class="input-group">
+        <input class="input" id="passInput" type="password" placeholder="房间密码" />
+        <div class="input-error" id="passErr"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="passCancel">取消</button>
+        <button class="btn btn-primary" id="passConfirm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示条 -->
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script type="module" src="js/room.js"></script>
+</body>
+</html>

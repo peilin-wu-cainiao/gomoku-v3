@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五子棋 · 在线对弈</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <a class="btn btn-ghost btn-sm back-btn" href="rooms.html" id="leaveBtn">← 离开房间</a>
+
+  <div class="game-layout">
+    <!-- 棋盘 -->
+    <section class="board-card">
+      <div class="board-inner">
+        <canvas id="board" width="760" height="760"></canvas>
+        <div class="win-overlay hidden" id="winOverlay">
+          <div class="win-modal">
+            <div class="trophy" id="winEmoji">🏆</div>
+            <div class="title" id="winTitle">黑方获胜!</div>
+            <div class="sub" id="winSub"></div>
+            <button class="btn btn-primary" id="winNextBtn">下一局</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 侧边面板 -->
+    <aside class="side-panel">
+      <!-- 房间信息 -->
+      <div style="text-align:center;">
+        <h2 style="color:var(--accent);font-size:18px;font-weight:700;">在线对弈</h2>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:4px;" id="roomInfo">房间号：----</p>
+      </div>
+
+      <!-- 比分 -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="value" id="blackWins">0</div>
+          <div class="label">黑方胜局</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="roundDisplay">1</div>
+          <div class="label">当前局</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="whiteWins">0</div>
+          <div class="label">白方胜局</div>
+        </div>
+      </div>
+
+      <!-- 玩家信息 -->
+      <div class="player-row active-turn" id="rowBlack">
+        <span class="stone black"></span>
+        <span class="name" id="blackName">等待加入...</span>
+        <span class="score-badge" id="blackState">▶</span>
+      </div>
+      <div class="player-row" id="rowWhite">
+        <span class="stone white"></span>
+        <span class="name" id="whiteName">等待加入...</span>
+        <span class="score-badge" id="whiteState"></span>
+      </div>
+
+      <!-- 统计 -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="value" id="steps">0</div>
+          <div class="label">步数</div>
+        </div>
+        <div class="stat-box">
+          <div class="value" id="timer">00:00</div>
+          <div class="label">用时</div>
+        </div>
+      </div>
+
+      <!-- 提示 -->
+      <div id="tipMain" style="font-size:13px;color:var(--text-muted);text-align:center;min-height:20px;">
+        等待对手加入...
+      </div>
+
+      <!-- 操作 -->
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:auto;">
+        <button class="btn btn-secondary btn-block" id="undoBtn">↩ 请求悔棋</button>
+        <button class="btn btn-danger btn-block" id="surrenderBtn">🏳 认输</button>
+      </div>
+
+      <div style="font-size:11px;color:var(--text-dim);text-align:center;" id="roundsTarget">
+        目标：先赢 3 局
+      </div>
+    </aside>
+  </div>
+
+  <!-- 悔棋请求弹窗 -->
+  <div class="overlay" id="undoOverlay">
+    <div class="modal">
+      <div class="modal-title">悔棋请求</div>
+      <p style="text-align:center;color:var(--text-muted);" id="undoMsg">对方请求悔棋，是否同意？</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="undoReject">拒绝</button>
+        <button class="btn btn-primary" id="undoAccept">同意</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 比赛结束弹窗 -->
+  <div class="overlay" id="matchEndOverlay">
+    <div class="modal">
+      <div class="modal-title" id="matchEndTitle">比赛结束</div>
+      <p style="text-align:center;color:var(--text-muted);" id="matchEndMsg"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-block" id="matchEndBtn">返回大厅</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示条 -->
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script type="module" src="js/online-game.js"></script>
+</body>
+</html>

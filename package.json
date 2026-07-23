@@ -1,0 +1,1 @@
+{"name": "gomoku-v3", "version": "3.0.0", "description": "五子棋 3.0 - 在线对弈（Supabase + Vercel）", "scripts": {"dev": "npx http-server public -p 3000 -o /index.html", "deploy": "npx vercel --prod --yes"}, "devDependencies": {"http-server": "^14.1.1"}}
