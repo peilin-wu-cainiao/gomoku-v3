@@ -167,11 +167,16 @@ function connectChannel() {
   });
 
   // Presence（在线状态）
-  channel.on('presence', { event: 'join' }, () => {
-    tipMain.textContent = '对手已连接';
+  channel.on('presence', { event: 'join' }, ({ newPresences }) => {
+    // 只有对手加入时才提示（排除自己）
+    if (newPresences && newPresences.some(p => p.user !== player.id)) {
+      tipMain.textContent = '对手已连接';
+    }
   });
-  channel.on('presence', { event: 'leave' }, () => {
-    if (!matchOver) tipMain.textContent = '对手已断开连接...';
+  channel.on('presence', { event: 'leave' }, ({ leftPresences }) => {
+    if (leftPresences && leftPresences.some(p => p.user !== player.id)) {
+      if (!matchOver) tipMain.textContent = '对手已断开连接...';
+    }
   });
 
   channel.subscribe(async (status) => {
