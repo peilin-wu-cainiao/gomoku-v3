@@ -168,17 +168,26 @@ createConfirm.addEventListener('click', async () => {
     return;
   }
 
-  // 检查房间号唯一性
+  createConfirm.disabled = true;
+  createConfirm.textContent = '创建中...';
+
+  try {
+
+  // 检查房间号唯一性（查询所有状态）
   const { data: existing } = await supabase
     .from('rooms')
-    .select('id')
+    .select('id, status')
     .eq('id', roomId)
-    .in('status', ['waiting', 'playing'])
     .maybeSingle();
 
   if (existing) {
-    roomIdErr.textContent = '该房间号已存在';
-    return;
+    if (existing.status === 'finished') {
+      // 已结束的房间：删除后允许重建
+      await supabase.from('rooms').delete().eq('id', roomId);
+    } else {
+      roomIdErr.textContent = '该房间号已存在';
+      return;
+    }
   }
 
   const password = roomPassInput.value.trim();
@@ -204,6 +213,12 @@ createConfirm.addEventListener('click', async () => {
   setTimeout(() => {
     location.href = `online-game.html?room=${roomId}`;
   }, 500);
+  } catch (err) {
+    roomIdErr.textContent = '创建失败，请重试';
+  } finally {
+    createConfirm.disabled = false;
+    createConfirm.textContent = '创建';
+  }
 });
 
 // ============ 加入房间 ============
