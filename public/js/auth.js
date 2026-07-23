@@ -3,7 +3,7 @@
  */
 import { supabase, getCurrentUser, getCurrentProfile } from './supabase-client.js';
 
-const EMAIL_SUFFIX = '@gomoku.internal';
+const EMAIL_SUFFIX = '@gomoku.app';
 
 // --- 校验正则 ---
 const RE_NICKNAME = /^[\u4e00-\u9fa5a-zA-Z]{1,12}$/;
