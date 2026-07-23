@@ -14,14 +14,20 @@ const RE_USERNAME = /^[a-zA-Z_]{3,20}$/;
  */
 export async function showAccountModal(overlay) {
   const modal = overlay.querySelector('.modal') || overlay.querySelector('#accountModal');
-  const user = await getCurrentUser();
-
-  if (user) {
-    renderProfile(modal, overlay);
-  } else {
-    renderAuthTabs(modal, overlay);
-  }
+  // 立即显示弹窗，避免网络延迟导致无响应
+  modal.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-dim);">加载中...</div>';
   overlay.classList.add('active');
+
+  try {
+    const user = await getCurrentUser();
+    if (user) {
+      renderProfile(modal, overlay);
+    } else {
+      renderAuthTabs(modal, overlay);
+    }
+  } catch (err) {
+    modal.innerHTML = '<div style="text-align:center;padding:30px;color:var(--danger);">加载失败，请关闭重试</div>';
+  }
 }
 
 // ============ 登录/注册面板 ============
