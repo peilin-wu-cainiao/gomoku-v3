@@ -103,9 +103,9 @@ async function init() {
   blackName.textContent = room.black_name || '等待加入...';
   whiteName.textContent = room.white_name || '等待加入...';
 
-  // 判断我的颜色
-  if (room.black_name === player.nickname) myColor = 1;
-  else if (room.white_name === player.nickname) myColor = 2;
+  // 判断我的颜色（优先用 ID 匹配，其次用昵称）
+  if (room.black_id === player.id || room.black_name === player.nickname) myColor = 1;
+  else if (room.white_id === player.id || room.white_name === player.nickname) myColor = 2;
   else {
     // 可能是通过 URL 直接进入的房主
     myColor = 1;

@@ -4,6 +4,7 @@
 import { supabase } from './supabase-client.js';
 
 let matchChannel = null;
+let notifyChannel = null;
 let matchmakingActive = false;
 
 /**
@@ -26,6 +27,17 @@ export async function startMatchmaking(player, onMatched) {
     player_id: player.id,
     player_name: player.nickname,
   });
+
+  // 监听匹配通知广播（由仲裁方发出）
+  notifyChannel = supabase.channel('match-notify');
+  notifyChannel.on('broadcast', { event: 'matched' }, ({ payload }) => {
+    if (payload.players && payload.players.includes(player.id)) {
+      matchmakingActive = true;
+      onMatched(payload.roomId);
+      cleanup();
+    }
+  });
+  notifyChannel.subscribe();
 
   // 监听队列变化
   matchChannel = supabase.channel('matchmaking');
@@ -101,19 +113,20 @@ async function tryMatch(player, onMatched) {
   await supabase.from('matchmaking_queue').delete().eq('player_id', first.player_id);
   await supabase.from('matchmaking_queue').delete().eq('player_id', second.player_id);
 
-  // 通过 broadcast 通知双方
-  const notifyChannel = supabase.channel('match-notify');
-  notifyChannel.send({
-    type: 'broadcast',
-    event: 'matched',
-    payload: { roomId, players: [first.player_id, second.player_id] },
+  // 通过 broadcast 通知双方（包括自己）
+  const broadcastChannel = supabase.channel('match-notify');
+  broadcastChannel.subscribe(async (status) => {
+    if (status === 'SUBSCRIBED') {
+      await broadcastChannel.send({
+        type: 'broadcast',
+        event: 'matched',
+        payload: { roomId, players: [first.player_id, second.player_id] },
+      });
+    }
   });
 
-  // 如果自己是配对中的一方，直接回调
-  if (player.id === first.player_id || player.id === second.player_id) {
-    onMatched(roomId);
-  }
-
+  // 自己直接回调（不依赖广播）
+  onMatched(roomId);
   cleanup();
 }
 
@@ -129,6 +142,10 @@ function cleanup() {
   if (matchChannel) {
     supabase.removeChannel(matchChannel);
     matchChannel = null;
+  }
+  if (notifyChannel) {
+    supabase.removeChannel(notifyChannel);
+    notifyChannel = null;
   }
   matchmakingActive = false;
 }
